@@ -34,8 +34,8 @@
         }
 
         .container {
-            width: 90%;
-            max-width: 1600px;
+            width: 98%;
+            max-width: none;
             margin: 0 auto;
         }
 
@@ -310,14 +310,15 @@
         }
 
         .responses-table {
-            width: 100%;
             border-collapse: collapse;
             font-size: 14px;
+            width: 100%;
+            table-layout: fixed;
         }
 
         .responses-table th,
         .responses-table td {
-            padding: 12px;
+            padding: 4px;
             text-align: left;
             border-bottom: 1px solid var(--border);
             vertical-align: top;
@@ -337,7 +338,8 @@
 
         .table-container {
             max-height: 500px;
-            overflow: auto;
+            overflow-y: auto;
+            overflow-x: hidden;
             border-radius: 12px;
             border: 1px solid var(--border);
         }
@@ -371,6 +373,12 @@
             opacity: 0.5;
             cursor: not-allowed;
             background: #f3f4f6;
+        }
+
+        .truncate-cell {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         @media (max-width: 768px) {
@@ -704,7 +712,7 @@
             const controls = document.getElementById('paginationControls');
 
             // 建立表頭
-            let headerHtml = '<tr><th style="width:100px;">用戶</th><th style="width:140px;">提交時間</th>';
+            let headerHtml = '<tr><th style="width:40px;">NO</th><th>用戶</th><th>提交時間</th>';
             questions.forEach((q, i) => {
                 headerHtml += `<th>問題${i + 1}</th>`;
             });
@@ -715,7 +723,7 @@
             if (surveyData.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="${2 + questions.length}" style="text-align:center; padding:40px; color:#999;">
+                        <td colspan="${3 + questions.length}" style="text-align:center; padding:40px; color:#999;">
                             📭 尚無任何回覆
                         </td>
                     </tr>
@@ -734,14 +742,17 @@
             const pageData = surveyData.slice(start, end);
 
             // 渲染當前頁面資料
-            tbody.innerHTML = pageData.map(item => {
+            tbody.innerHTML = pageData.map((item, index) => {
+                const no = start + index + 1;
                 let row = `<tr>
+                    <td>${no}</td>
                     <td><strong>${escapeHtml(item.username)}</strong></td>
                     <td>${escapeHtml(formatTimestamp(item.timestamp))}</td>`;
                 
                 questions.forEach((q, i) => {
                     const qKey = 'q' + (i + 1);
-                    row += `<td>${escapeHtml(item[qKey] || '-')}</td>`;
+                    const val = item[qKey] || '-';
+                    row += `<td class="truncate-cell" title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
                 });
                 
                 row += '</tr>';
@@ -779,9 +790,12 @@
         // HTML 轉義防止 XSS
         function escapeHtml(text) {
             if (text === null || text === undefined) return '';
-            const div = document.createElement('div');
-            div.textContent = String(text);
-            return div.innerHTML;
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
         }
 
         // 頁面載入時執行
