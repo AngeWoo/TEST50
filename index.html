@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>問卷回饋系統</title>
+        <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #f4f6fb;
+            --bg-accent: #e6efff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #1d4ed8;
+            --primary-600: #1e40af;
+            --accent: #0ea5a5;
+            --border: #e5e7eb;
+            --card: #ffffff;
+            --shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
+            --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        body {
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+            padding: 24px;
+            color: var(--text);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 18px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            padding: 40px;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--text);
+            font-size: 30px;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .user-info {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .user-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-details label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .user-details input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: #fff;
+        }
+
+        .user-details input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        .user-details input:read-only {
+            background: #f8fafc;
+            color: var(--text);
+        }
+
+        .edit-btn {
+            background: #eef2ff;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .edit-btn:hover {
+            background: #e0e7ff;
+            color: var(--primary-600);
+        }
+
+        .question-group {
+            margin-bottom: 25px;
+        }
+
+        .question-group label {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .question-group label .q-number {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .question-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 110px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: #fff;
+        }
+
+        .question-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(29, 78, 216, 0.35);
+        }
+
+        .submit-btn:disabled {
+            background: #cbd5f5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .submit-btn.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .submit-btn.loading::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            top: 50%;
+            left: 50%;
+            margin: -12px 0 0 -12px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: #e6f4ea;
+            color: #0f5132;
+            display: block;
+        }
+
+        .message.error {
+            background: #fde8e8;
+            color: #9b1c1c;
+            display: block;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .footer a {
+            color: var(--primary-600);
+            text-decoration: none;
+            font-size: 14px;
+            opacity: 0.9;
+            transition: opacity 0.3s;
+        }
+
+        .footer a:hover {
+            opacity: 1;
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .error-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .error-state .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .retry-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        #questionsContainer {
+            /* JavaScript controls visibility */
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 50;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 28px;
+            width: min(520px, 92vw);
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .modal-kicker {
+            font-size: 12px;
+            color: var(--primary-600);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .modal-subtitle {
+            color: var(--muted);
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .modal-label {
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        .modal-error {
+            min-height: 18px;
+            margin-top: 8px;
+            color: #b91c1c;
+            font-size: 12px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        .modal-submit {
+            width: auto;
+            padding: 12px 20px;
+            font-size: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .user-info {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .edit-btn {
+                margin-top: 10px;
+            }
+        }
+    </style>
+
+</head>
+<body>
+    <div id="identityModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-kicker">身份驗證</div>
+            <h2 class="modal-title">歡迎使用問卷系統</h2>
+            <p class="modal-subtitle">請輸入您的工號或姓名以繼續</p>
+            <form id="identityForm" class="modal-form">
+                <label class="modal-label" for="identityInput">工號 / 姓名</label>
+                <input id="identityInput" class="modal-input" type="text" placeholder="例如: 12345 / 王小明" required>
+                <p class="modal-error" id="identityError"></p>
+                <div class="modal-actions">
+                    <button type="submit" class="submit-btn modal-submit" id="identityConfirm">確認進入</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>📋 問卷回饋系統</h1>
+                <p>請填寫以下問卷，您的意見對我們非常重要</p>
+            </div>
+
+            <!-- 載入中 -->
+            <div id="loadingState" class="loading-state">
+                <div class="spinner"></div>
+                <p>正在載入問卷...</p>
+            </div>
+
+            <!-- 錯誤狀態 -->
+            <div id="errorState" class="error-state" style="display:none;">
+                <div class="icon">❌</div>
+                <p>無法載入問卷，請稍後再試</p>
+                <button class="retry-btn" onclick="loadQuestions()">🔄 重試</button>
+            </div>
+
+            <form id="surveyForm" style="display:none;">
+                <!-- 用戶資訊 -->
+                <div class="user-info">
+                    <div class="user-icon">👤</div>
+                    <div class="user-details">
+                        <label>您的帳號 / 姓名</label>
+                        <input type="text" id="username" placeholder="請輸入您的帳號或姓名" required>
+                    </div>
+                </div>
+
+                <!-- 動態產生的問題 -->
+                <div id="questionsContainer"></div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">提交問卷</button>
+
+                <div class="message" id="message"></div>
+            </form>
+        </div>
+
+        <div class="footer">
+            <a href="stats.html">📊 查看問卷統計結果</a> |
+            <a href="admin.html">⚙️ 管理題目</a>
+        </div>
+    </div>
+
+    <script>
+        // ========== 設定區域 ==========
+        // 請將下面的 URL 替換成您的 Google Apps Script Web App URL
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQowSQ7CyUi44l5b3QXbkiEylN1TOeTUIxtirDOnbh1qbXH1YnZ3v0ylq2-kjsXQjxCQ/exec';
+        // ==============================
+
+        let questions = [];
+
+        const usernameInput = document.getElementById('username');
+        const surveyForm = document.getElementById('surveyForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageDiv = document.getElementById('message');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const loadingState = document.getElementById('loadingState');
+        const errorState = document.getElementById('errorState');
+        const identityModal = document.getElementById('identityModal');
+        const identityForm = document.getElementById('identityForm');
+        const identityInput = document.getElementById('identityInput');
+        const identityError = document.getElementById('identityError');
+
+        // 顯示訊息
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type;
+        }
+
+        // 提交表單
+        surveyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // 驗證
+            const username = usernameInput.value.trim();
+            if (!username) {
+                showMessage('請填寫您的帳號/姓名', 'error');
+                return;
+            }
+
+            // 收集所有答案
+            const answers = {};
+            let allFilled = true;
+            
+            for (let i = 1; i <= questions.length; i++) {
+                const textarea = document.getElementById('q' + i);
+                const value = textarea ? textarea.value.trim() : '';
+                if (!value) {
+                    allFilled = false;
+                }
+                answers['q' + i] = value;
+            }
+
+            if (!allFilled) {
+                showMessage('請填寫所有欄位', 'error');
+                return;
+            }
+
+            // 開始提交
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+            messageDiv.className = 'message';
+
+            try {
+                const submitData = {
+                    action: 'submit',
+                    username: username,
+                    timestamp: getSimpleTimestamp(),
+                    ...answers
+                };
+
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(submitData)
+                });
+
+                // 因為 mode: 'no-cors'，無法讀取回應，假設成功
+                showMessage('✅ 感謝您的回饋！問卷已成功提交。', 'success');
+                
+                // 清空問題欄位
+                for (let i = 1; i <= questions.length; i++) {
+                    const textarea = document.getElementById('q' + i);
+                    if (textarea) textarea.value = '';
+                }
+
+            } catch (error) {
+                console.error('提交錯誤:', error);
+                showMessage('❌ 提交失敗，請稍後再試。', 'error');
+            } finally {
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+        });
+
+        // ========== 補上缺失的邏輯 ==========
+
+        // 1. 取得簡單時間戳記 (被 submit handler 呼叫)
+        function getSimpleTimestamp() {
+            const now = new Date();
+            return now.getFullYear() + '-' +
+                String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                String(now.getDate()).padStart(2, '0') + ' ' +
+                String(now.getHours()).padStart(2, '0') + ':' +
+                String(now.getMinutes()).padStart(2, '0') + ':' +
+                String(now.getSeconds()).padStart(2, '0');
+        }
+
+        // 2. 渲染問題到畫面上
+        function renderQuestions() {
+            questionsContainer.innerHTML = '';
+            questions.forEach((qText, index) => {
+                const qNum = index + 1;
+                const div = document.createElement('div');
+                div.className = 'question-group';
+                div.innerHTML = `
+                    <label for="q${qNum}">
+                        <span class="q-number">${qNum}</span>
+                        ${qText}
+                    </label>
+                    <textarea id="q${qNum}" name="q${qNum}" placeholder="請在此輸入您的回答..." required></textarea>
+                `;
+                questionsContainer.appendChild(div);
+            });
+        }
+
+        // 3. 載入問題的主函數
+        async function loadQuestions() {
+            loadingState.style.display = 'block';
+            errorState.style.display = 'none';
+            surveyForm.style.display = 'none';
+
+            try {
+                // 發送 GET 請求取得問題 (請確保 Apps Script 的 doGet 有回傳 JSON)
+                const response = await fetch(SCRIPT_URL + '?action=getQuestions');
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const data = await response.json();
+
+                // 假設回傳格式為 { questions: ["問題1", "問題2"] }
+                if (data && Array.isArray(data.questions)) {
+                    questions = data.questions;
+                    renderQuestions();
+
+                    // 每次都要求驗證
+                    identityModal.classList.add('active');
+
+                    // 隱藏載入中
+                    loadingState.style.display = 'none';
+                } else {
+                    throw new Error('Data format error: questions not found');
+                }
+            } catch (error) {
+                console.error('Load error:', error);
+                loadingState.style.display = 'none';
+                errorState.style.display = 'block';
+            }
+        }
+
+        // 處理身份驗證 Modal
+        identityForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = identityInput.value.trim();
+            if (val) {
+                usernameInput.value = val;
+                usernameInput.readOnly = true;
+                identityModal.classList.remove('active');
+                surveyForm.style.display = 'block';
+                identityError.textContent = '';
+            } else {
+                identityError.textContent = '請輸入有效的工號或姓名';
+            }
+        });
+
+        // 5. 頁面載入時自動執行
+        window.addEventListener('load', loadQuestions);
+    </script>
+</body>
+</html>
